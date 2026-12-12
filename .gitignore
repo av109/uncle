@@ -1,0 +1,6 @@
+node_modules/
+.next/
+*.png
+!public/*.png
+*.zip
+
