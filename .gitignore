@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.env*.local
+/desktop.png
+/reveal.png
+/mobile.png
+/split.png
+/story.png
+.DS_Store
