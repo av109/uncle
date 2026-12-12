@@ -1,4 +1,5 @@
-﻿import "@fontsource-variable/dm-sans/index.css";
+import "leaflet/dist/leaflet.css";
+import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/anton/latin-400.css";
 import "./style.css";
 import Shop from "./shop";

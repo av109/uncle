@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Add, sub, groups } from "./shop";
-
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const scenes = [
   [
@@ -208,7 +207,11 @@ export default function Home() {
         <div className="grid">
           {groups.map((g, i) => (
             <Link key={g} href={"/menu?section=" + i}>
-              <img loading="lazy" alt="" src={base + "/" + i + ".jpg"} />
+              <img
+                loading="lazy"
+                alt=""
+                src={i === 0 ? base + "/0.jpg?v=paneer" : base + "/" + i + ".jpg"}
+              />
               {g} <ArrowUpRight />
             </Link>
           ))}

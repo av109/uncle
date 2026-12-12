@@ -1,16 +1,9 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import {
-  ShoppingBag,
-  X,
-  Plus,
-  Minus,
-  ArrowUpRight,
-  Menu,
-  MapPin,
-} from "lucide-react";
+import { ShoppingBag, X, Plus, Minus, Menu, MapPin } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Checkout from "./checkout";
 import data from "./data.json";
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const sub = "Subway Sandwich",
@@ -61,7 +54,6 @@ export function Add({ name, hero }) {
 export default function Shop({ children }) {
   const [cart, set] = useState({}),
     [open, toggle] = useState(false),
-    [note, edit] = useState(""),
     ref = useRef(),
     path = usePathname();
   useEffect(() => {
@@ -90,6 +82,7 @@ export default function Shop({ children }) {
   function show() {
     toggle(false);
     ref.current.showModal();
+    ref.current.scrollTop = 0;
   }
   const summary = [
     ...items.map(
@@ -100,10 +93,6 @@ export default function Shop({ children }) {
         " — " +
         (prices[n] ? "₹" + prices[n] * q : "please confirm price"),
     ),
-    total
-      ? "Subtotal: ₹" + total + (cart[sub] ? " (excluding sandwich)" : "")
-      : "",
-    note.trim(),
   ]
     .filter(Boolean)
     .join("\n");
@@ -144,11 +133,11 @@ export default function Shop({ children }) {
       {children}
       <footer id="visit">
         <div>
-          <h2>Visit UNCLE Restaurant</h2>Basement, Taran Complex,
+          <h2>Visit UNCLE Restaurant</h2>Taran Complex, Chatri Naka Rd,
           <br />
-          Opposite Hanuman Mandir, Sironj
+          Kathali Bazar, Sironj 464228
         </div>
-        <a href="https://maps.google.com/?q=Uncle+Restaurant+Taran+Complex+Sironj">
+        <a href="https://maps.google.com/?q=24.105221063768287,77.69870116711445">
           <MapPin />
           Get directions
         </a>
@@ -167,60 +156,43 @@ export default function Shop({ children }) {
               <X />
             </button>
           </div>
-          {items.map(([n, q]) => (
-            <div className="row item" key={n}>
-              <strong>
-                {n}
-                <small>
-                  {prices[n] ? "₹" + q * prices[n] : "Ask on WhatsApp"}
-                </small>
-              </strong>
-              <Add name={n} />
-            </div>
-          ))}
           {count ? (
-            <>
-              <textarea
-                placeholder="Any special requests?"
-                aria-label="Order notes"
-                maxLength={350}
-                value={note}
-                onChange={(e) => edit(e.target.value)}
-              />
-              {total > 0 && (
-                <strong>
-                  Subtotal ₹{total}
-                  {cart[sub] ? " + sandwich" : ""}
-                </strong>
-              )}
-              <p>
-                Tap Send in WhatsApp to share your order. We’ll confirm the
-                total and timing there.
-              </p>
-              <a
-                className="pill"
-                href={
-                  "https://wa.me/917378284156?text=" +
-                  encodeURIComponent(
-                    "Hi UNCLE Restaurant! I’d like to order:\n" + summary,
-                  )
-                }
-                target="_blank"
-                rel="noopener"
+            <Checkout
+              total={total}
+              unknown={Boolean(cart[sub])}
+              itemsText={summary}
+            >
+              {items.map(([n, q]) => (
+                <div className="row item" key={n}>
+                  <strong>
+                    {n}
+                    <small>
+                      {prices[n] ? "₹" + q * prices[n] : "Ask on WhatsApp"}
+                    </small>
+                  </strong>
+                  <Add name={n} />
+                </div>
+              ))}
+              <Link
+                className="more"
+                href="/menu"
+                onClick={() => ref.current.close()}
               >
-                Order on WhatsApp <ArrowUpRight />
-              </a>
-            </>
+                Explore menu
+              </Link>
+            </Checkout>
           ) : (
-            <p>Your bag is empty.</p>
+            <>
+              <p>Your bag is empty.</p>{" "}
+              <Link
+                className="more"
+                href="/menu"
+                onClick={() => ref.current.close()}
+              >
+                Explore menu
+              </Link>
+            </>
           )}
-          <Link
-            className="more"
-            href="/menu"
-            onClick={() => ref.current.close()}
-          >
-            Explore menu
-          </Link>
         </section>
       </dialog>
     </Cart.Provider>

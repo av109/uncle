@@ -73,7 +73,9 @@ header {
   display: grid;
   grid-template-columns: 56px auto;
   gap: 0 10px;
-  font: 400 32px/1 Anton, sans-serif;
+  font:
+    400 32px/1 Anton,
+    sans-serif;
   letter-spacing: 1.6px;
 }
 .brand img {
@@ -789,4 +791,136 @@ body:has(dialog[open]) {
   .g {
     transition: none;
   }
+}
+dialog section {
+  padding: 24px clamp(14px, 5vw, 24px);
+}
+dialog section > .row:first-child {
+  margin-bottom: 20px;
+}
+.modes {
+  display: flex;
+  background: #00473510;
+  padding: 4px;
+  border-radius: 32px;
+  margin-bottom: 18px;
+}
+.modes button {
+  flex: 1;
+  font-size: 15px;
+  min-height: 42px;
+  border-radius: 30px;
+}
+.modes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+#checkout label {
+  font-weight: 700;
+  font-size: 14px;
+}
+#checkout input {
+  font-size: 16px;
+  font-weight: 400;
+  margin: 5px 0 13px;
+  padding: 12px;
+}
+.delivery {
+  padding: 16px;
+  border-radius: 16px;
+  background: #0047350a;
+  font-size: 14px;
+}
+.delivery p {
+  margin: 6px 0 12px;
+}
+.delivery .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.delivery button {
+  font-size: 13px;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid;
+  border-radius: 26px;
+}
+.delivery [role="status"] {
+  font-weight: 700;
+  margin: 12px 0 4px;
+}
+.delivery small {
+  font-size: 11px;
+}
+.warning {
+  color: #a03611;
+}
+.pinMap {
+  height: 240px;
+  border-radius: 10px;
+  isolation: isolate;
+}
+.pinMap a {
+  display: inline;
+}
+.pinMap .drop:after {
+  content: "";
+  display: block;
+  background: #b93d19;
+  border-radius: 50% 50% 0 50%;
+  border: 3px solid white;
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+  box-shadow: 0 1px 5px #3338;
+}
+.bill {
+  display: grid;
+  gap: 10px;
+}
+.bill strong {
+  border-top: 1px solid #00473540;
+  padding-top: 12px;
+  font-size: 18px;
+}
+dialog button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+dialog textarea {
+  margin-top: 6px;
+}
+@media (max-width: 380px) {
+  .delivery {
+    padding: 10px;
+  }
+  .delivery button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+dialog {
+  scroll-padding-bottom: 100px;
+  overscroll-behavior: contain;
+}
+dialog section:has(.orderBar) {
+  padding-bottom: 0;
+}
+.orderBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--paper);
+  margin: 0 calc(-1 * clamp(14px, 5vw, 24px));
+  padding: 12px clamp(14px, 5vw, 24px) max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 16px #00473510;
+  border-top: 1px solid #00473524;
+}
+.delivery:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#checkout input:user-invalid {
+  border-color: #a03611;
 }

@@ -50,7 +50,13 @@ export default function Menu() {
       {!sections.length && <p>No dishes found. Try another search.</p>}
       {sections.map(({ name, list, i }) => (
         <section key={name}>
-          {i > 0 && <img loading="lazy" src={base + "/" + (i - 1) + ".jpg"} alt="" />}
+          {i > 0 && (
+            <img
+              loading="lazy"
+              src={i === 1 ? base + "/0.jpg?v=paneer" : base + "/" + (i - 1) + ".jpg"}
+              alt={i === 1 ? "Paneer tikka with peppers and onions" : ""}
+            />
+          )}
           <h2>{name}</h2>
           <div className="dishes">
             {list.map(([n, p]) => (
