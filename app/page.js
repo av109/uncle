@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Add, sub, groups } from "./shop";
+
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const scenes = [
   [
     "New launch",
@@ -48,7 +50,9 @@ export default function Home() {
     let draw,
       dispose,
       dead = false,
-      frame;
+      frame,
+      lastStep = -1;
+    window.__stopEarlyScroll?.();
     function update() {
       let p = Math.max(
         0,
@@ -60,7 +64,11 @@ export default function Home() {
       );
       if (matchMedia("(prefers-reduced-motion: reduce)").matches)
         p = Math.round(p);
-      set(Math.round(p));
+      const nextStep = Math.round(p);
+      if (nextStep !== lastStep) {
+        lastStep = nextStep;
+        set(nextStep);
+      }
       box.style.setProperty("--split", Math.min(p, 1));
       box.style.setProperty("--end", Math.max(p - 1, 0));
       draw?.(p);
@@ -79,8 +87,8 @@ export default function Home() {
         update();
       })
       .catch(() => {});
-    window.addEventListener("scroll", scroll);
-    window.addEventListener("resize", scroll);
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("resize", scroll, { passive: true });
     return () => {
       dead = true;
       dispose?.();
@@ -124,7 +132,9 @@ export default function Home() {
               {[0, 1, 2, 3].map((i) => (
                 <img
                   key={i}
-                  src={"/l" + i + ".webp"}
+                  src={base + "/l" + i + ".webp"}
+                  fetchPriority="high"
+                  decoding="async"
                   style={{
                     "--base": [-0.15, -0.028, 0.069, 0.153][i],
                     "--gap": [-0.29, -0.105, 0.1, 0.275][i],
@@ -134,12 +144,18 @@ export default function Home() {
                 />
               ))}
             </div>
-            <img className="coin" src="/uncle-photo.webp" alt="" />
+            <img
+              className="coin"
+              src={base + "/uncle-photo.webp"}
+              decoding="async"
+              alt=""
+            />
             {[0, 1, 2, 3].map((i) => (
               <img
                 key={i}
                 className={"g g" + i}
-                src={"/g" + i + ".webp"}
+                src={base + "/g" + i + ".webp"}
+                decoding="async"
                 alt=""
               />
             ))}
@@ -192,7 +208,7 @@ export default function Home() {
         <div className="grid">
           {groups.map((g, i) => (
             <Link key={g} href={"/menu?section=" + i}>
-              <img loading="lazy" alt="" src={"/" + i + ".jpg"} />
+              <img loading="lazy" alt="" src={base + "/" + i + ".jpg"} />
               {g} <ArrowUpRight />
             </Link>
           ))}

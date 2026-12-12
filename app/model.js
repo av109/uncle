@@ -1,72 +1,139 @@
-import * as T from "three";
+import {
+  WebGLRenderer,
+  Scene,
+  OrthographicCamera,
+  Texture,
+  TextureLoader,
+  SRGBColorSpace,
+  Group,
+  PlaneGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  CylinderGeometry,
+  MeshStandardMaterial,
+  HemisphereLight,
+  DirectionalLight,
+} from "three";
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+function waitForImage(img) {
+  if (img && img.complete && img.naturalWidth > 0) {
+    return Promise.resolve(img);
+  }
+  return new Promise((resolve, reject) => {
+    if (!img) return reject(new Error("Missing image"));
+    const onLoad = () => {
+      cleanup();
+      resolve(img);
+    };
+    const onError = (err) => {
+      cleanup();
+      reject(err);
+    };
+    const cleanup = () => {
+      img.removeEventListener("load", onLoad);
+      img.removeEventListener("error", onError);
+    };
+    img.addEventListener("load", onLoad, { once: true });
+    img.addEventListener("error", onError, { once: true });
+  });
+}
+
+async function loadTexture(img, fallbackUrl, renderer, isSeal) {
+  let tex;
+  try {
+    const readyImg = await waitForImage(img);
+    tex = new Texture(readyImg);
+    tex.needsUpdate = true;
+  } catch {
+    const loader = new TextureLoader();
+    tex = await loader.loadAsync(fallbackUrl);
+  }
+  tex.colorSpace = SRGBColorSpace;
+  if (isSeal) {
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  }
+  return tex;
+}
+
 export async function mount(box) {
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-  const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-0.7, 0.7, 0.7, -0.7, 0.1, 10);
+  const renderer = new WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  const scene = new Scene();
+  const camera = new OrthographicCamera(-0.7, 0.7, 0.7, -0.7, 0.1, 10);
   camera.position.z = 3;
-  const loader = new T.TextureLoader();
-  const maps = await Promise.all(
-    ["l0", "l1", "l2", "l3", "seal"].map(async (path) => {
-      const t = await loader.loadAsync(
-        path === "seal" ? "/uncle-photo.webp" : "/" + path + ".webp",
-      );
-      t.colorSpace = T.SRGBColorSpace;
-      if (path === "seal")
-        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      return t;
-    }),
-  );
-  const food = new T.Group();
+
+  const fallbackImgs = box.querySelectorAll(".fallback img");
+  const coinImg = box.querySelector(".coin");
+
+  const maps = await Promise.all([
+    ...[0, 1, 2, 3].map((i) =>
+      loadTexture(fallbackImgs[i], `${BASE}/l${i}.webp`, renderer, false),
+    ),
+    loadTexture(coinImg, `${BASE}/uncle-photo.webp`, renderer, true),
+  ]);
+
+  const food = new Group();
   scene.add(food);
+
   const layers = maps.slice(0, 4).map((map, i) => {
-    const geo = new T.PlaneGeometry(
+    const geo = new PlaneGeometry(
       1,
       map.image.height / map.image.width,
-      72,
-      18,
+      36,
+      10,
     );
     const pos = geo.attributes.position;
     for (let k = 0; k < pos.count; k++) {
-      const x = pos.getX(k),
-        y = pos.getY(k);
+      const x = pos.getX(k);
+      const y = pos.getY(k);
       pos.setZ(k, Math.sqrt(Math.max(0, 1 - 4 * x * x)) * (0.14 - 2 * y * y));
     }
     geo.computeVertexNormals();
-    const mesh = new T.Mesh(
+    const mesh = new Mesh(
       geo,
-      new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+      new MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
     );
     mesh.renderOrder = 4 - i;
     food.add(mesh);
     return mesh;
   });
-  const face = new T.MeshBasicMaterial({ map: maps[4] });
-  const coin = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 0.046, 192), [
-    new T.MeshStandardMaterial({ color: 0xc69839, metalness: 0.45 }),
+
+  const face = new MeshBasicMaterial({ map: maps[4] });
+  const coin = new Mesh(new CylinderGeometry(0.35, 0.35, 0.046, 96), [
+    new MeshStandardMaterial({ color: 0xc69839, metalness: 0.45 }),
     face,
     face,
   ]);
-  scene.add(coin, new T.HemisphereLight(0xffffee, 0x795016, 3));
-  const light = new T.DirectionalLight(0xffffff, 3);
+  scene.add(coin, new HemisphereLight(0xffffee, 0x795016, 3));
+  const light = new DirectionalLight(0xffffff, 3);
   light.position.set(3, 4, 2);
   scene.add(light);
+
   box.append(renderer.domElement);
   box.classList.add("ready");
-  let size = 0,
-    last = -1;
+
+  let size = 0;
+  let last = -1;
+
   function draw(p) {
     const w = Math.min(
-      1900,
+      1200,
       Math.round(
-        box.clientWidth * 1.4 * Math.min(Math.max(devicePixelRatio, 1.5), 2),
+        box.clientWidth * 1.4 * Math.min(Math.max(devicePixelRatio, 1), 1.5),
       ),
     );
     if (size === w && last === p) return;
     if (size !== w) renderer.setSize(w, w, false);
     size = w;
     last = p;
-    const s = Math.min(1, p),
-      e = Math.max(0, p - 1);
+
+    const s = Math.min(1, p);
+    const e = Math.max(0, p - 1);
     food.rotation.set(
       0.045 * s,
       0.19 * Math.sin(s * Math.PI),
@@ -87,6 +154,7 @@ export async function mount(box) {
     coin.rotation.set(Math.PI / 2, (1 - e) * Math.PI * 2, Math.PI / 2);
     renderer.render(scene, camera);
   }
+
   return {
     draw,
     dispose() {

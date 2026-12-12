@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import data from "./data.json";
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const sub = "Subway Sandwich",
   groups = [
     "Starters",
@@ -115,7 +116,7 @@ export default function Shop({ children }) {
           className="brand"
           onClick={() => toggle(false)}
         >
-          <img src="/uncle-icon.png" alt="" />
+          <img src={base + "/uncle-icon.png"} alt="" />
           UNCLE<small>RESTAURANT</small>
         </Link>
         <nav className={open ? "open" : ""} onClick={() => toggle(false)}>
