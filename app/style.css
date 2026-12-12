@@ -242,6 +242,9 @@ canvas,
   width: 140%;
   left: -20%;
   top: -20%;
+}
+.fallback,
+.coin {
   filter: drop-shadow(0 16px 12px #74390030);
 }
 .fallback {

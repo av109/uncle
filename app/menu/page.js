@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Add, sub, groups } from "../shop";
 import data from "../data.json";
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export default function Menu() {
   const [filter, set] = useState("All"),
     [search, type] = useState("");
@@ -49,7 +50,7 @@ export default function Menu() {
       {!sections.length && <p>No dishes found. Try another search.</p>}
       {sections.map(({ name, list, i }) => (
         <section key={name}>
-          {i > 0 && <img loading="lazy" src={"/" + (i - 1) + ".jpg"} alt="" />}
+          {i > 0 && <img loading="lazy" src={base + "/" + (i - 1) + ".jpg"} alt="" />}
           <h2>{name}</h2>
           <div className="dishes">
             {list.map(([n, p]) => (
